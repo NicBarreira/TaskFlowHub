@@ -31,3 +31,9 @@
 .task-card.dragging {
     opacity: 0.4;
 }
+
+/* Ajuste do ícone nativo de calendário no tema escuro */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+}

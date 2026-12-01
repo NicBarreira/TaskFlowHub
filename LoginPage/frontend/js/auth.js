@@ -3,7 +3,7 @@
  * Gerencia a máquina de estados entre Login, Registro, Esqueci a Senha,
  * Inserir Código de Verificação e Redefinir Senha, além de validações e consumo da API.
  */
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = '/api';
 
 function initAuth() {
   // Controles de Abas e Seções Principais
@@ -105,7 +105,9 @@ function initAuth() {
     });
 
     // Limpa alertas ao alternar de tela
-    ['forgot-feedback', 'verify-feedback', 'reset-feedback'].forEach((id) => setFeedback(id, ''));
+    ['login-feedback', 'register-feedback', 'forgot-feedback', 'verify-feedback', 'reset-feedback'].forEach((id) =>
+      setFeedback(id, '')
+    );
 
     switch (state) {
       case 'login':
@@ -279,6 +281,7 @@ function initAuth() {
   if (loginForm && loginEmail && loginPassword) {
     loginForm.addEventListener('submit', async (event) => {
       event.preventDefault();
+      setFeedback('login-feedback', '');
 
       try {
         const resposta = await fetch(`${API_BASE_URL}/login`, {
@@ -292,7 +295,7 @@ function initAuth() {
         const resultado = await resposta.json();
 
         if (!resposta.ok) {
-          alert(resultado.erro || 'Não foi possível entrar.');
+          setFeedback('login-feedback', resultado.erro || 'Não foi possível entrar.', 'error');
           return;
         }
 
@@ -305,7 +308,7 @@ function initAuth() {
         window.location.href = '/MainHub/frontend/index.html';
       } catch (error) {
         console.error('Erro ao entrar:', error);
-        alert('Não foi possível conectar ao servidor. Tente novamente.');
+        setFeedback('login-feedback', 'Não foi possível conectar ao servidor. Tente novamente.', 'error');
       }
     });
   }
@@ -322,16 +325,24 @@ function initAuth() {
   if (registerForm && registerName && registerEmail && registerPassword && registerConfirmPassword) {
     registerForm.addEventListener('submit', async (event) => {
       event.preventDefault();
+      setFeedback('register-feedback', '');
+
+      if (registerPassword.value.length < 6) {
+        setFeedback('register-feedback', 'A senha deve ter no mínimo 6 caracteres.', 'error');
+        registerPassword.focus();
+        return;
+      }
 
       if (registerPassword.value !== registerConfirmPassword.value) {
-        alert('As senhas não coincidem.');
+        setFeedback('register-feedback', 'As senhas não coincidem.', 'error');
         registerConfirmPassword.focus();
         return;
       }
 
+      const emailTrimmed = registerEmail.value.trim();
       const dados = {
         nameUser: registerName.value.trim(),
-        emailUser: registerEmail.value.trim(),
+        emailUser: emailTrimmed,
         passwordUser: registerPassword.value,
       };
 
@@ -345,15 +356,20 @@ function initAuth() {
         const resultado = await resposta.json();
 
         if (resposta.ok) {
-          alert(resultado.mensagem || 'Usuário cadastrado com sucesso!');
           registerForm.reset();
+          if (loginEmail) loginEmail.value = emailTrimmed;
           switchState('login');
+          setFeedback(
+            'login-feedback',
+            resultado.mensagem || 'Usuário cadastrado com sucesso! Faça login para continuar.',
+            'success'
+          );
         } else {
-          alert(resultado.erro || 'Falha ao cadastrar usuário.');
+          setFeedback('register-feedback', resultado.erro || 'Falha ao cadastrar usuário.', 'error');
         }
       } catch (error) {
         console.error('Erro ao enviar dados:', error);
-        alert('Não foi possível conectar ao servidor. Tente novamente.');
+        setFeedback('register-feedback', 'Não foi possível conectar ao servidor. Tente novamente.', 'error');
       }
     });
   }
@@ -533,10 +549,14 @@ function initAuth() {
         const resultado = await resposta.json();
 
         if (resposta.ok) {
-          alert(resultado.mensagem || 'Senha redefinida com sucesso!');
           resetForm.reset();
           if (loginEmail) loginEmail.value = currentRecoveryEmail;
           switchState('login');
+          setFeedback(
+            'login-feedback',
+            resultado.mensagem || 'Senha redefinida com sucesso! Você já pode entrar.',
+            'success'
+          );
         } else {
           setFeedback('reset-feedback', resultado.erro || 'Falha ao atualizar senha.', 'error');
         }

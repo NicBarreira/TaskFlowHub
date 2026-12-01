@@ -65,6 +65,7 @@
     <!-- ESTADO 1: Form de Login -->
     <section id="state-login" class="flex flex-col animate-fade-in" aria-labelledby="tab-login">
       <form id="form-login" class="space-y-4">
+        <div id="login-feedback" class="hidden p-3 rounded-xl text-xs font-medium transition-all" role="alert"></div>
         <div>
           <label for="login-email" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">E-mail</label>
           <div class="relative">
@@ -130,6 +131,7 @@
     <!-- ESTADO 2: Form de Registrar (Sign Up) -->
     <section id="state-register" class="hidden flex-col animate-fade-in" aria-labelledby="tab-register">
       <form id="form-register" class="space-y-4">
+        <div id="register-feedback" class="hidden p-3 rounded-xl text-xs font-medium transition-all" role="alert"></div>
         <div>
           <label for="register-name" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Nome Completo</label>
           <div class="relative">

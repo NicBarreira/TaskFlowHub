@@ -4,6 +4,7 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { authRoutes } from './routes/authRoutes.js';
+import { taskRoutes } from '../../MainHub/backend/routes/taskRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,6 +25,7 @@ app.get('/', (_req, res) => {
 
 // Rotas da API
 app.use('/api', authRoutes);
+app.use('/api', taskRoutes);
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);

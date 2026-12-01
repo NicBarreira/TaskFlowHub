@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevHub - Dashboard de Tarefas</title>
+    <title>TaskFlowHub - Dashboard de Tarefas</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome para ícones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -13,236 +13,150 @@
 <body class="bg-[#0f1115] text-gray-300 font-sans h-screen flex flex-col overflow-hidden">
 
     <!-- Header / Navbar -->
-    <header class="bg-[#161b22] border-b border-gray-800 p-4 flex justify-between items-center shrink-0">
+    <header class="bg-[#161b22] border-b border-gray-800 px-4 py-3 flex justify-between items-center shrink-0">
         <div class="flex items-center gap-3">
             <div class="text-blue-500">
                 <i class="fa-solid fa-layer-group text-xl"></i>
             </div>
             <h1 class="text-lg font-semibold text-gray-200">TaskFlow<span class="text-blue-500 font-bold ml-1">Hub</span></h1>
         </div>
-        <div class="flex items-center gap-4">
-            <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-sm font-medium transition-colors">
-                <i class="fa-solid fa-plus mr-1.5"></i> Novo Projeto
+
+        <div class="flex items-center gap-3 sm:gap-4">
+            <button id="btn-new-project" type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-sm font-medium transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>Novo Projeto</span>
             </button>
-            <div class="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center border border-gray-700">
-                <i class="fa-solid fa-user text-xs text-gray-400"></i>
+
+            <div class="flex items-center gap-2 bg-[#1c2128] border border-gray-800 rounded-full pl-1.5 pr-3 py-1">
+                <div class="w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center border border-gray-700">
+                    <i class="fa-solid fa-user text-[11px] text-gray-400"></i>
+                </div>
+                <span id="user-name-display" class="text-xs font-medium text-gray-300 max-w-[120px] truncate hidden sm:inline">Usuário</span>
             </div>
+
+            <button id="btn-logout" type="button" title="Sair" class="text-gray-400 hover:text-red-400 px-2 py-1.5 rounded text-sm transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="hidden sm:inline text-xs font-medium">Sair</span>
+            </button>
         </div>
     </header>
+
+    <!-- Feedback Banner -->
+    <div id="board-feedback" class="hidden mx-6 mt-4 px-4 py-2.5 rounded-lg text-xs font-medium border flex items-center justify-between shrink-0" role="alert">
+        <span id="board-feedback-text"></span>
+        <button id="board-feedback-close" type="button" class="ml-4 opacity-70 hover:opacity-100">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
 
     <!-- Main Kanban Board -->
     <main class="flex-1 overflow-x-auto p-6 flex flex-col sm:flex-row gap-4 items-start">
 
         <!-- Coluna 1: Ideias -->
-        <div class="kanban-column bg-[#161b22] border border-gray-800 rounded-lg w-full sm:w-1/3 min-w-[300px] max-h-full flex flex-col"
-             ondrop="drop(event, this)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+        <section class="kanban-column bg-[#161b22] border border-gray-800 rounded-lg w-full sm:w-1/3 min-w-[300px] max-h-full flex flex-col" data-status="ideias">
             <div class="p-3 border-b border-gray-800 flex justify-between items-center shrink-0">
                 <h2 class="text-gray-300 text-sm font-semibold flex items-center gap-2">
                     Ideias
                 </h2>
-                <span class="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded-full">1</span>
+                <span id="count-ideias" class="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded-full">0</span>
             </div>
-            <div class="p-3 flex-1 overflow-y-auto space-y-3 task-list" id="col-ideias">
-
-                <!-- Card: Ideia -->
-                <div class="task-card bg-[#1c2128] border border-gray-700 rounded-md p-3 hover:border-gray-600 transition-colors"
-                     draggable="true" ondragstart="drag(event)" id="card-1">
-                    <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-gray-200 text-sm font-medium">Refatoração da API Core</h3>
-                        <button class="text-gray-500 hover:text-gray-300"><i class="fa-solid fa-ellipsis"></i></button>
-                    </div>
-
-                    <div class="flex flex-col gap-1 text-xs text-gray-400 mb-3">
-                        <div class="flex justify-between">
-                            <span>01/11 - 15/11</span>
-                            <span><i class="fa-solid fa-code text-gray-500 mr-1"></i>0h</span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-gray-500">Progresso</span>
-                            <span class="text-blue-400 font-medium">0%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 rounded-full h-1">
-                            <div class="bg-blue-500 h-1 rounded-full" style="width: 0%"></div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <p class="text-[11px] text-gray-500 mb-1">Subtasks (0/2)</p>
-                        <label class="flex items-center text-xs gap-2 text-gray-400 cursor-pointer">
-                            <input type="checkbox" class="form-checkbox h-3 w-3 rounded-sm bg-gray-800 border-gray-600 text-blue-500 focus:ring-0 focus:ring-offset-0">
-                            Estruturar repositório
-                        </label>
-                        <label class="flex items-center text-xs gap-2 text-gray-400 cursor-pointer">
-                            <input type="checkbox" class="form-checkbox h-3 w-3 rounded-sm bg-gray-800 border-gray-600 text-blue-500 focus:ring-0 focus:ring-offset-0">
-                            Definir endpoints
-                        </label>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 task-list" id="col-ideias"></div>
+        </section>
 
         <!-- Coluna 2: Progresso -->
-        <div class="kanban-column bg-[#161b22] border border-gray-800 rounded-lg w-full sm:w-1/3 min-w-[300px] max-h-full flex flex-col"
-             ondrop="drop(event, this)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+        <section class="kanban-column bg-[#161b22] border border-gray-800 rounded-lg w-full sm:w-1/3 min-w-[300px] max-h-full flex flex-col" data-status="progresso">
             <div class="p-3 border-b border-gray-800 flex justify-between items-center shrink-0">
                 <h2 class="text-gray-300 text-sm font-semibold flex items-center gap-2">
                     Progresso
                 </h2>
-                <span class="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded-full">2</span>
+                <span id="count-progresso" class="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded-full">0</span>
             </div>
-            <div class="p-3 flex-1 overflow-y-auto space-y-3 task-list" id="col-progresso">
-
-                <!-- Card: Progresso 1 (Com Atraso) -->
-                <div class="task-card bg-[#1c2128] border border-gray-700 rounded-md p-3 hover:border-gray-600 transition-colors"
-                     draggable="true" ondragstart="drag(event)" id="card-2">
-                    <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-gray-200 text-sm font-medium">Módulo de Autenticação</h3>
-                        <button class="text-gray-500 hover:text-gray-300"><i class="fa-solid fa-ellipsis"></i></button>
-                    </div>
-
-                    <!-- Indicador de Atraso -->
-                    <div class="mb-2">
-                        <span class="inline-flex items-center text-[10px] font-medium text-red-400 bg-red-400/10 border border-red-400/20 px-1.5 py-0.5 rounded">
-                            Atrasado
-                        </span>
-                    </div>
-
-                    <div class="flex flex-col gap-1 text-xs text-gray-400 mb-3">
-                        <div class="flex justify-between">
-                            <span>20/10 - <span class="text-red-400">28/10</span></span>
-                            <span><i class="fa-solid fa-code text-gray-500 mr-1"></i>14h 45m</span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-gray-500">Progresso</span>
-                            <span class="text-blue-400 font-medium">65%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 rounded-full h-1">
-                            <div class="bg-blue-500 h-1 rounded-full" style="width: 65%"></div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <p class="text-[11px] text-gray-500 mb-1">Subtasks (2/3)</p>
-                        <label class="flex items-center text-xs gap-2 text-gray-500 line-through">
-                            <input type="checkbox" checked disabled class="form-checkbox h-3 w-3 rounded-sm bg-gray-700 border-gray-600">
-                            Configuração JWT
-                        </label>
-                        <label class="flex items-center text-xs gap-2 text-gray-500 line-through">
-                            <input type="checkbox" checked disabled class="form-checkbox h-3 w-3 rounded-sm bg-gray-700 border-gray-600">
-                            Middleware de Rotas
-                        </label>
-                        <label class="flex items-center text-xs gap-2 text-gray-300 cursor-pointer">
-                            <input type="checkbox" class="form-checkbox h-3 w-3 rounded-sm bg-gray-800 border-gray-600 text-blue-500 focus:ring-0">
-                            Integração OAuth Google
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Card: Progresso 2 -->
-                <div class="task-card bg-[#1c2128] border border-gray-700 rounded-md p-3 hover:border-gray-600 transition-colors"
-                     draggable="true" ondragstart="drag(event)" id="card-3">
-                    <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-gray-200 text-sm font-medium">Tela de Dashboard Base</h3>
-                        <button class="text-gray-500 hover:text-gray-300"><i class="fa-solid fa-ellipsis"></i></button>
-                    </div>
-
-                    <div class="flex flex-col gap-1 text-xs text-gray-400 mb-3">
-                        <div class="flex justify-between">
-                            <span>29/10 - 05/11</span>
-                            <span><i class="fa-solid fa-code text-gray-500 mr-1"></i>4h 10m</span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-gray-500">Progresso</span>
-                            <span class="text-blue-400 font-medium">30%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 rounded-full h-1">
-                            <div class="bg-blue-500 h-1 rounded-full" style="width: 30%"></div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <p class="text-[11px] text-gray-500 mb-1">Subtasks (1/3)</p>
-                        <label class="flex items-center text-xs gap-2 text-gray-500 line-through">
-                            <input type="checkbox" checked disabled class="form-checkbox h-3 w-3 rounded-sm bg-gray-700 border-gray-600">
-                            Mockup no Figma
-                        </label>
-                        <label class="flex items-center text-xs gap-2 text-gray-300 cursor-pointer">
-                            <input type="checkbox" class="form-checkbox h-3 w-3 rounded-sm bg-gray-800 border-gray-600 text-blue-500 focus:ring-0">
-                            Estrutura HTML/Tailwind
-                        </label>
-                        <label class="flex items-center text-xs gap-2 text-gray-300 cursor-pointer">
-                            <input type="checkbox" class="form-checkbox h-3 w-3 rounded-sm bg-gray-800 border-gray-600 text-blue-500 focus:ring-0">
-                            Lógica de Drag and Drop
-                        </label>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 task-list" id="col-progresso"></div>
+        </section>
 
         <!-- Coluna 3: Conclusão -->
-        <div class="kanban-column bg-[#161b22] border border-gray-800 rounded-lg w-full sm:w-1/3 min-w-[300px] max-h-full flex flex-col"
-             ondrop="drop(event, this)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+        <section class="kanban-column bg-[#161b22] border border-gray-800 rounded-lg w-full sm:w-1/3 min-w-[300px] max-h-full flex flex-col" data-status="conclusao">
             <div class="p-3 border-b border-gray-800 flex justify-between items-center shrink-0">
                 <h2 class="text-gray-300 text-sm font-semibold flex items-center gap-2">
                     Conclusão
                 </h2>
-                <span class="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded-full">1</span>
+                <span id="count-conclusao" class="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded-full">0</span>
             </div>
-            <div class="p-3 flex-1 overflow-y-auto space-y-3 task-list" id="col-conclusao">
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 task-list" id="col-conclusao"></div>
+        </section>
 
-                <!-- Card: Concluído -->
-                <div class="task-card bg-[#1c2128] border border-gray-700 rounded-md p-3 opacity-60 hover:opacity-100 transition-all"
-                     draggable="true" ondragstart="drag(event)" id="card-4">
-                    <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-gray-400 text-sm font-medium line-through">Setup do Banco de Dados</h3>
-                        <span class="text-blue-500"><i class="fa-solid fa-check text-sm"></i></span>
+    </main>
+
+    <!-- Modal: Criar / Editar Projeto -->
+    <div id="task-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="bg-[#161b22] border border-gray-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+                <h2 id="modal-title" class="text-base font-semibold text-gray-100">Novo Projeto</h2>
+                <button id="btn-close-modal" type="button" class="text-gray-500 hover:text-gray-300 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="task-form" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div id="modal-feedback" class="hidden p-3 rounded-lg text-xs font-medium bg-red-500/10 border border-red-500/30 text-red-300"></div>
+
+                <div>
+                    <label for="task-title" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Título do Projeto</label>
+                    <input id="task-title" type="text" required placeholder="Ex: Refatoração da API Core" class="w-full px-3 py-2 bg-[#0f1115] border border-gray-700 rounded-lg text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="task-status" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Coluna</label>
+                        <select id="task-status" class="w-full px-3 py-2 bg-[#0f1115] border border-gray-700 rounded-lg text-sm text-gray-100 focus:outline-none focus:border-blue-500">
+                            <option value="ideias">Ideias</option>
+                            <option value="progresso">Progresso</option>
+                            <option value="conclusao">Conclusão</option>
+                        </select>
                     </div>
-
-                    <div class="flex flex-col gap-1 text-xs text-gray-500 mb-3">
-                        <div class="flex justify-between">
-                            <span>10/10 - 12/10</span>
-                            <span><i class="fa-solid fa-code text-gray-600 mr-1"></i>18h</span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-gray-500">Progresso</span>
-                            <span class="text-blue-500 font-medium">100%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 rounded-full h-1">
-                            <div class="bg-blue-500 h-1 rounded-full" style="width: 100%"></div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <p class="text-[11px] text-gray-600 mb-1">Subtasks (2/2)</p>
-                        <label class="flex items-center text-xs gap-2 text-gray-500 line-through">
-                            <input type="checkbox" checked disabled class="form-checkbox h-3 w-3 rounded-sm bg-gray-800 border-gray-700">
-                            Migrações iniciais
-                        </label>
-                        <label class="flex items-center text-xs gap-2 text-gray-500 line-through">
-                            <input type="checkbox" checked disabled class="form-checkbox h-3 w-3 rounded-sm bg-gray-800 border-gray-700">
-                            Seeders e factories
-                        </label>
+                    <div>
+                        <label for="task-hours" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Horas Investidas</label>
+                        <input id="task-hours" type="number" min="0" step="0.25" value="0" class="w-full px-3 py-2 bg-[#0f1115] border border-gray-700 rounded-lg text-sm text-gray-100 focus:outline-none focus:border-blue-500">
                     </div>
                 </div>
 
-            </div>
-        </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="task-start-date" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Data de Início</label>
+                        <input id="task-start-date" type="date" class="w-full px-3 py-2 bg-[#0f1115] border border-gray-700 rounded-lg text-sm text-gray-100 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="task-due-date" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Prazo de Entrega</label>
+                        <input id="task-due-date" type="date" class="w-full px-3 py-2 bg-[#0f1115] border border-gray-700 rounded-lg text-sm text-gray-100 focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
 
-    </main>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Subtasks</label>
+                        <button id="btn-add-subtask-row" type="button" class="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Adicionar
+                        </button>
+                    </div>
+                    <div id="modal-subtasks-list" class="space-y-2"></div>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-gray-800">
+                    <button id="btn-delete-task" type="button" class="hidden text-xs font-medium text-red-400 hover:text-red-300 px-3 py-2 rounded-lg hover:bg-red-500/10 transition-colors">
+                        <i class="fa-solid fa-trash mr-1"></i> Excluir Projeto
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button id="btn-cancel-modal" type="button" class="px-4 py-2 text-xs font-medium text-gray-400 hover:text-gray-200 rounded-lg border border-gray-700 hover:border-gray-600 transition-colors">
+                            Cancelar
+                        </button>
+                        <button id="btn-save-task" type="submit" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                            Salvar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script src="js/app.js"></script>
 </body>
